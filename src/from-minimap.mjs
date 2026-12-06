@@ -42,7 +42,7 @@ const assertByte = (actual, expected, description) => {
 	}
 };
 
-const parseMarkerData = (buffer) => {
+export const parseMarkerData = (buffer) => {
 	// https://tibiamaps.io/guides/minimap-file-format#map-marker-data
 	const markers = [];
 	let index = 0;
@@ -92,6 +92,11 @@ const parseMarkerData = (buffer) => {
 		assertByte(buffer[index++], 0x10, 'icon start byte');
 		// The next byte represents the image ID of the marker icon.
 		const imageID = buffer.readUInt8(index++, 1);
+		if (!iconsById.has(imageID)) {
+			throw new Error(
+				`Unknown marker icon ID: 0x${imageID.toString(16).padStart(2, '0')}.`,
+			);
+		}
 		marker.icon = iconsById.get(imageID);
 		// The next byte is 0x1A.
 		assertByte(buffer[index++], 0x1a, 'description start byte');

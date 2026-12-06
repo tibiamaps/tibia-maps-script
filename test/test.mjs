@@ -1,8 +1,12 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { execSync } from 'node:child_process';
 import { dirname } from 'node:path';
 import { chdir } from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { arrayToMinimapMarkerBuffer } from '../src/array-to-minimap-marker.mjs';
+import { parseMarkerData } from '../src/from-minimap.mjs';
+import { iconsById, iconsByName } from '../src/icons.mjs';
 import {
 	serializeMarker,
 	serializeMarkers,
@@ -180,3 +184,85 @@ if (actualDirSortedContent !== expectedMarkersContent) {
 }
 await fs.unlink('data-sort-dir-test/markers.json');
 await fs.rmdir('data-sort-dir-test');
+
+// Check if all marker icon IDs and names round-trip cleanly between JSON and binary.
+const expectedIcons = [
+	[0x00, 'checkmark'],
+	[0x01, '?'],
+	[0x02, '!'],
+	[0x03, 'star'],
+	[0x04, 'crossmark'],
+	[0x05, 'cross'],
+	[0x06, 'mouth'],
+	[0x07, 'spear'],
+	[0x08, 'sword'],
+	[0x09, 'flag'],
+	[0x0a, 'lock'],
+	[0x0b, 'bag'],
+	[0x0c, 'skull'],
+	[0x0d, '$'],
+	[0x0e, 'red up'],
+	[0x0f, 'red down'],
+	[0x10, 'red right'],
+	[0x11, 'red left'],
+	[0x12, 'up'],
+	[0x13, 'down'],
+	[0x14, '0'],
+	[0x15, '1'],
+	[0x16, '2'],
+	[0x17, '3'],
+	[0x18, '4'],
+	[0x19, '5'],
+	[0x1a, '6'],
+	[0x1b, '7'],
+	[0x1c, '8'],
+	[0x1d, '9'],
+	[0x1e, 'eye'],
+	[0x1f, 'chest'],
+	[0x20, 'key'],
+	[0x21, 'potion'],
+	[0x22, 'scroll'],
+	[0x23, 'book'],
+	[0x24, 'bone'],
+	[0x25, 'mushroom'],
+	[0x26, 'leaf'],
+	[0x27, 'campfire'],
+];
+assert.equal(iconsById.size, expectedIcons.length);
+assert.equal(iconsByName.size, expectedIcons.length);
+for (const [id, name] of expectedIcons) {
+	assert.equal(iconsById.get(id), name);
+	assert.equal(iconsByName.get(name), id);
+	const singleIconBuffer = arrayToMinimapMarkerBuffer([
+		{ x: 32000, y: 31000, z: 7, icon: name, description: '' },
+	]);
+	assert.equal(singleIconBuffer[15], id);
+}
+
+const allIconMarkers = expectedIcons.map(([id, name]) => ({
+	x: 32000 + id,
+	y: 31000 + id,
+	z: 7,
+	icon: name,
+	description: `Icon ${name}`,
+}));
+const allIconsBuffer = arrayToMinimapMarkerBuffer(allIconMarkers);
+const roundTrippedMarkers = parseMarkerData(allIconsBuffer);
+assert.deepEqual(roundTrippedMarkers, allIconMarkers);
+
+// Check that unknown marker icon names and IDs throw descriptive errors.
+assert.throws(
+	() =>
+		arrayToMinimapMarkerBuffer([
+			{ x: 32000, y: 31000, z: 7, icon: 'nonexistent', description: '' },
+		]),
+	/Unknown marker icon: "nonexistent"\./,
+);
+const invalidIconBuffer = arrayToMinimapMarkerBuffer([
+	{ x: 32000, y: 31000, z: 7, icon: 'campfire', description: '' },
+]);
+invalidIconBuffer.writeUInt8(0x28, 15);
+assert.throws(
+	() => parseMarkerData(invalidIconBuffer),
+	/Unknown marker icon ID: 0x28\./,
+);

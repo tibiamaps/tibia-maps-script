@@ -46,7 +46,9 @@ export const arrayToMinimapMarkerBuffer = (array) => {
 		markerBuffer.writeUInt8(marker.z, 13);
 		markerBuffer.writeUInt8(0x10, 14);
 		const iconByte = iconsByName.get(marker.icon);
-		console.assert(iconByte != null);
+		if (iconByte == null) {
+			throw new Error(`Unknown marker icon: ${JSON.stringify(marker.icon)}.`);
+		}
 		markerBuffer.writeUInt8(iconByte, 15);
 		markerBuffer.writeUInt8(0x1a, 16);
 		markerBuffer.writeUInt8(encodedDescriptionLength, 17);

@@ -19,6 +19,26 @@ export const iconsById = new Map([
 	[0x11, 'red left'], // red arrow left ⬅️
 	[0x12, 'up'], // green arrow up ⬆
 	[0x13, 'down'], // green arrow down ⬇
+	[0x14, '0'], // black digit 0 0️⃣
+	[0x15, '1'], // black digit 1 1️⃣
+	[0x16, '2'], // black digit 2 2️⃣
+	[0x17, '3'], // black digit 3 3️⃣
+	[0x18, '4'], // black digit 4 4️⃣
+	[0x19, '5'], // black digit 5 5️⃣
+	[0x1a, '6'], // black digit 6 6️⃣
+	[0x1b, '7'], // black digit 7 7️⃣
+	[0x1c, '8'], // black digit 8 8️⃣
+	[0x1d, '9'], // black digit 9 9️⃣
+	[0x1e, 'eye'], // blue eye 👁️
+	[0x1f, 'chest'], // brown chest 📦
+	[0x20, 'key'], // golden key 🔑
+	[0x21, 'potion'], // purple potion 🧪
+	[0x22, 'scroll'], // parchment scroll 📜
+	[0x23, 'book'], // open green book 📖
+	[0x24, 'bone'], // bone 🦴
+	[0x25, 'mushroom'], // red mushroom 🍄
+	[0x26, 'leaf'], // green leaf 🍃
+	[0x27, 'campfire'], // campfire 🔥
 ]);
 
 export const iconsByName = new Map();
